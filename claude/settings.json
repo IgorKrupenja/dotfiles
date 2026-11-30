@@ -52,6 +52,18 @@
       "/Users/igor/.claude"
     ]
   },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/bun \"$HOME/Projects/dotfiles/claude/reply-length.ts\""
+          }
+        ]
+      }
+    ]
+  },
   "model": "opus[1m]",
   "enabledPlugins": {
     "figma@claude-plugins-official": false,

@@ -24,6 +24,18 @@
       "/Users/fun/Projects/tallinn-dev"
     ]
   },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/bun \"$HOME/Projects/dotfiles/claude/reply-length.ts\""
+          }
+        ]
+      }
+    ]
+  },
   "model": "opus[1m]",
   "outputStyle": "Concise",
   "skipDangerousModePermissionPrompt": true,
