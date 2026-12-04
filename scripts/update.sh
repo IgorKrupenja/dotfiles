@@ -171,8 +171,10 @@ main() {
   fi
   update_omz
   update_node
-  update_bun
   update_homebrew
+  # After Homebrew: bun upgrade --canary swaps a canary build into Homebrew's Bun, and a Homebrew
+  # upgrade of Bun would put back a stable release, which has no bun lint
+  update_bun
   # mas upgrade requires sudo - skip when scheduled to avoid hanging on password prompt
   if is_interactive; then
     update_mas
