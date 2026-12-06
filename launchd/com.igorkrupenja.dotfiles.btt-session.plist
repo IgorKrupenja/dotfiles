@@ -1,21 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Keeps BetterTouchTool running only in the account that's on screen. With fast user switching the
-     account in the background keeps its BTT, whose keyboard tap still sees the keys typed in the
-     account on screen and fires triggers for its own front app: with Claude in front there, the
-     "Claude Enter swap" preset turned every Return typed in the other account into Shift+Return.
-
-     Every second it checks which account owns the screen (/dev/console), with zsh builtins so nothing
-     is spawned. When another account takes it, BTT quits (BTTRelaunch first, or it brings BTT back);
-     when this account is back, BTT starts. Each quit and start goes to ~/Library/Logs/btt-session.log.
-
-     As its account leaves the screen, BTT switches itself off for all apps and saves that, to switch
-     back on when the account returns. Quit in between, it never sees the return and would start
-     switched off. So before starting BTT, the script clears that flag (disableBTT in the Global app's
-     settings, in every preset) in BTT's database. A BTT switched off by hand comes back on too.
-
-     The script is inline, so the same file works in every account whatever its home folder, and it
-     runs through Apple-signed zsh (com.igorkrupenja.dotfiles.update.plist says why). -->
+<!-- Runs scripts/btt-session.sh all the time, starting it again if it exits. Installed by
+     install/install.sh in each macOS account. The script is passed to /bin/zsh rather than run
+     directly: macOS repeats its "can run in the background" notification whenever an agent's
+     unsigned program changes. Apple-signed zsh doesn't trigger it. Its paths and the log's go
+     through $HOME, so that each account runs its own clone of this repo. -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
@@ -24,42 +13,7 @@
 	<array>
 		<string>/bin/zsh</string>
 		<string>-c</string>
-		<string>
-exec &amp;&gt;&gt; "$HOME/Library/Logs/btt-session.log"
-zmodload zsh/stat zsh/zselect
-last=$UID
-while true; do
-  zselect -t 100
-  zstat -A owner +uid /dev/console || continue
-  if [[ ${owner[1]} == "$last" ]]; then continue; fi
-  last=${owner[1]}
-  if [[ $last == "$UID" ]]; then
-    if ! pgrep -qxu $UID BetterTouchTool; then
-      db="$HOME/Library/Application Support/BetterTouchTool/$(defaults read com.hegenberg.BetterTouchTool BTTLastSuccessfullyOpenedDataStore)"
-      on=0
-      if [[ -f $db ]]; then
-        on=$(sqlite3 "$db" "
-          UPDATE ZBTTBASEENTITY SET ZDISABLEBTT1 = 0, Z_OPT = Z_OPT + 1
-          WHERE ZDISABLEBTT1 = 1
-            AND Z_ENT = (SELECT Z_ENT FROM Z_PRIMARYKEY WHERE Z_NAME = 'AppSpecificSettings')
-            AND ZBELONGSTOAPP IN (SELECT Z_PK FROM ZBTTBASEENTITY WHERE ZBUNDLEIDENTIFIER = 'BT.G');
-          SELECT changes()")
-      fi
-      open -gb com.hegenberg.BetterTouchTool
-      if (( on )); then
-        print -P "%D{%F %T} started BTT, switched back on for all apps"
-      else
-        print -P "%D{%F %T} started BTT"
-      fi
-    fi
-  else
-    pkill -xu $UID BTTRelaunch
-    if pkill -xu $UID BetterTouchTool; then
-      print -P "%D{%F %T} quit BTT, uid $last has the screen"
-    fi
-  fi
-done
-</string>
+		<string>exec /bin/zsh "$HOME/Projects/dotfiles/scripts/btt-session.sh" &gt;&gt; "$HOME/Library/Logs/btt-session.log" 2&gt;&amp;1</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
