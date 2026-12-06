@@ -16,8 +16,12 @@ zmodload zsh/stat zsh/zselect
 # back on when the account returns. Quit in between, it never sees the return and would start
 # switched off. So the flag (disableBTT in the Global app's settings, in every preset) is cleared in
 # BTT's database first. A BTT switched off by hand comes back on too.
+#
+# BTT also quits itself now and then a moment into its launch, so it's checked 3 seconds later and
+# started again, up to three times in all, while this account still has the screen.
 start_btt() {
-  local db on=0
+  local db on=0 try
+  local -a console
   db="$HOME/Library/Application Support/BetterTouchTool/$(defaults read com.hegenberg.BetterTouchTool BTTLastSuccessfullyOpenedDataStore)"
   if [[ -f $db ]]; then
     on=$(sqlite3 "$db" "
@@ -27,12 +31,20 @@ start_btt() {
         AND ZBELONGSTOAPP IN (SELECT Z_PK FROM ZBTTBASEENTITY WHERE ZBUNDLEIDENTIFIER = 'BT.G');
       SELECT changes()")
   fi
-  open -gb com.hegenberg.BetterTouchTool
-  if (( on )); then
-    print -P "%D{%F %T} started BTT, switched back on for all apps"
-  else
-    print -P "%D{%F %T} started BTT"
-  fi
+  for try in 1 2 3; do
+    open -gb com.hegenberg.BetterTouchTool
+    if (( try > 1 )); then
+      print -P "%D{%F %T} BTT quit itself, started it again"
+    elif (( on )); then
+      print -P "%D{%F %T} started BTT, switched back on for all apps"
+    else
+      print -P "%D{%F %T} started BTT"
+    fi
+    zselect -t 300
+    pgrep -qxu $UID BetterTouchTool && return
+    zstat -A console +uid /dev/console && [[ ${console[1]} == "$UID" ]] || return
+  done
+  print -P "%D{%F %T} BTT quit itself three times, gave up"
 }
 
 # BTTRelaunch goes first, or it brings BTT back
