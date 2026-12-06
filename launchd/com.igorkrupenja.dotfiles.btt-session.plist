@@ -9,6 +9,11 @@
      is spawned. When another account takes it, BTT quits (BTTRelaunch first, or it brings BTT back);
      when this account is back, BTT starts. Each quit and start goes to ~/Library/Logs/btt-session.log.
 
+     As its account leaves the screen, BTT switches itself off for all apps and saves that, to switch
+     back on when the account returns. Quit in between, it never sees the return and would start
+     switched off. So before starting BTT, the script clears that flag (disableBTT in the Global app's
+     settings, in every preset) in BTT's database. A BTT switched off by hand comes back on too.
+
      The script is inline, so the same file works in every account whatever its home folder, and it
      runs through Apple-signed zsh (com.igorkrupenja.dotfiles.update.plist says why). -->
 <plist version="1.0">
@@ -30,8 +35,22 @@ while true; do
   last=${owner[1]}
   if [[ $last == "$UID" ]]; then
     if ! pgrep -qxu $UID BetterTouchTool; then
+      db="$HOME/Library/Application Support/BetterTouchTool/$(defaults read com.hegenberg.BetterTouchTool BTTLastSuccessfullyOpenedDataStore)"
+      on=0
+      if [[ -f $db ]]; then
+        on=$(sqlite3 "$db" "
+          UPDATE ZBTTBASEENTITY SET ZDISABLEBTT1 = 0, Z_OPT = Z_OPT + 1
+          WHERE ZDISABLEBTT1 = 1
+            AND Z_ENT = (SELECT Z_ENT FROM Z_PRIMARYKEY WHERE Z_NAME = 'AppSpecificSettings')
+            AND ZBELONGSTOAPP IN (SELECT Z_PK FROM ZBTTBASEENTITY WHERE ZBUNDLEIDENTIFIER = 'BT.G');
+          SELECT changes()")
+      fi
       open -gb com.hegenberg.BetterTouchTool
-      print -P "%D{%F %T} started BTT"
+      if (( on )); then
+        print -P "%D{%F %T} started BTT, switched back on for all apps"
+      else
+        print -P "%D{%F %T} started BTT"
+      fi
     fi
   else
     pkill -xu $UID BTTRelaunch
