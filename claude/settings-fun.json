@@ -1,6 +1,7 @@
 {
   "env": {
-    "CLAUDE_CODE_EFFORT_LEVEL": "max"
+    "CLAUDE_CODE_EFFORT_LEVEL": "max",
+    "PLAYWRIGHT_CLI_SESSION": "personal"
   },
   "attribution": {
     "commit": "",

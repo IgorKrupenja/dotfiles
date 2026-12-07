@@ -5,9 +5,9 @@
  * Playwright's pipe to Chrome rules out a background start through LaunchServices, so this is as
  * close to a background launch as it gets: the window shows for a fraction of a second.
  *
- *     bun ~/Projects/dotfiles/claude/keep-focus.ts playwright-cli -s=personal open <url> --headed --persistent --config=…
+ *     bun ~/Projects/dotfiles/claude/keep-focus.ts playwright-cli open <url> --headed --persistent --config=…
  *
- * skills-kit's browser.ts does the same for the skills repos' browsers.
+ * skills-kit's browser.ts does the same for the browsers skills open.
  */
 
 /** The Chromium browsers playwright-cli can open: Chrome in any channel, Chromium and Edge. */
