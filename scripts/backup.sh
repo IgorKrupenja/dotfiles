@@ -26,6 +26,7 @@ main() {
   if $FUN; then
     backup_iina
     backup_fun_claude
+    backup_browser_state
   else
     backup_vscode
     backup_brewfile
@@ -118,6 +119,13 @@ backup_fun_claude() {
 backup_keyboard_shortcuts() {
   cp -f "$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" keyboard/
   commit_changes keyboard/com.apple.symbolichotkeys.plist "Update keyboard shortcuts"
+}
+
+# Cookies of the fun account's playwright-cli browser, which Claude chats and skills share, to
+# iCloud Drive next to the private data zips. When Chrome has lost most of them, as a Chrome update
+# did on 2026-12-02, browser-state.ts first adds them back from the newest backup
+backup_browser_state() {
+  bun "$DOTFILES/claude/browser-state.ts" save
 }
 
 # Private data, which can't go to this repo as it is public: Vivaldi bookmarks, as Vivaldi sync has

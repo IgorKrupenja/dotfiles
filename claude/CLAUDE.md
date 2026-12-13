@@ -84,6 +84,8 @@ Each macOS account has one persistent `playwright-cli` browser for every project
 
 Skills built on [skills-kit](https://github.com/IgorKrupenja/skills-kit) (the ai-skills and tallinn-dev repos) reach the browser through its `browser.ts` and `tab.ts`, as the skill says. With `PLAYWRIGHT_CLI_SESSION` set, both run the global playwright-cli on the account's browser, so skills and chats share one set of logins.
 
+On `fun`, scripts/backup.sh backs up the `personal` browser's cookies to iCloud Drive daily, and adds them back by itself when Chrome has lost most of them. When a site that browser was signed in to asks for sign-in, run `bun ~/Projects/dotfiles/claude/browser-state.ts restore` and reload the page before asking Igor: it adds back the cookies the browser lacks from the newest backup.
+
 The browser runs headed, and on macOS Chrome jumps in front of every other app whenever Playwright opens a tab or switches to one, which interrupts whatever Igor is watching or typing. So never use `tab-new`, `tab-select`, `context.newPage()` or `page.bringToFront()`. Navigating, clicking, reading and screenshots don't raise the window, and keep-focus.ts covers the launch. Open your tab in the background through CDP instead, at the start of your first `run-code`; it renders, clicks and takes screenshots like any other tab:
 
 ```js
