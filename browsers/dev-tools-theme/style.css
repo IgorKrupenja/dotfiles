@@ -1,5 +1,0 @@
-.platform-mac,
-:host-context(.platform-mac) {
-  --monospace-font-family: 'MonacoB Nerd Font', monospace;
-  --source-code-font-family: 'MonacoB Nerd Font', monospace;
-}
