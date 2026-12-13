@@ -72,8 +72,6 @@ brew "teamookla/speedtest/speedtest", trusted: true
 cask "1password"
 # Tool to customise input devices and automate computer systems
 cask "bettertouchtool"
-# Cloud gaming service
-cask "boosteroid"
 # Web browser focusing on privacy
 cask "brave-browser"
 # OpenAI's official ChatGPT desktop app
